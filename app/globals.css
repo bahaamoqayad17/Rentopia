@@ -1,0 +1,604 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 215 25% 27%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 215 25% 27%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 25% 27%;
+
+    --primary: 215 100% 20%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 24 100% 50%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 24 100% 50%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 215 100% 20%;
+
+    --radius: 0.5rem;
+
+    --sidebar-background: 215 100% 20%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 24 100% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 215 100% 25%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 215 100% 15%;
+    --sidebar-ring: 24 100% 50%;
+
+    /* Gradients */
+    --gradient-hero: linear-gradient(
+      135deg,
+      hsl(215 100% 20%) 0%,
+      hsl(215 100% 30%) 50%,
+      hsl(24 100% 50%) 100%
+    );
+    --gradient-card: linear-gradient(
+      135deg,
+      hsl(0 0% 100%) 0%,
+      hsl(210 40% 98%) 100%
+    );
+
+    /* Shadows */
+    --shadow-glow: 0 0 40px hsl(215 100% 20% / 0.3);
+    --shadow-card: 0 10px 30px -10px hsl(215 25% 27% / 0.1);
+  }
+
+  .dark {
+    --background: 215 28% 17%;
+    --foreground: 0 0% 95%;
+
+    --card: 215 28% 20%;
+    --card-foreground: 0 0% 95%;
+
+    --popover: 215 28% 20%;
+    --popover-foreground: 0 0% 95%;
+
+    --primary: 215 100% 60%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 24 100% 55%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 215 28% 25%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 24 100% 55%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 215 28% 25%;
+    --input: 215 28% 25%;
+    --ring: 215 100% 60%;
+
+    --sidebar-background: 215 28% 14%;
+    --sidebar-foreground: 0 0% 95%;
+    --sidebar-primary: 24 100% 55%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 215 28% 20%;
+    --sidebar-accent-foreground: 0 0% 95%;
+    --sidebar-border: 215 28% 20%;
+    --sidebar-ring: 24 100% 55%;
+
+    /* Gradients */
+    --gradient-hero: linear-gradient(
+      135deg,
+      hsl(215 100% 25%) 0%,
+      hsl(215 100% 35%) 50%,
+      hsl(24 100% 55%) 100%
+    );
+    --gradient-card: linear-gradient(
+      135deg,
+      hsl(215 28% 20%) 0%,
+      hsl(215 28% 22%) 100%
+    );
+
+    /* Shadows */
+    --shadow-glow: 0 0 40px hsl(215 100% 60% / 0.3);
+    --shadow-card: 0 10px 30px -10px hsl(0 0% 0% / 0.3);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    direction: rtl;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    text-align: right;
+  }
+
+  /* Global RTL Support */
+  input,
+  textarea,
+  select {
+    text-align: right;
+  }
+
+  input[type="number"],
+  input[type="tel"],
+  input[type="email"],
+  input[type="url"] {
+    direction: ltr;
+    text-align: right;
+  }
+}
+
+@layer utilities {
+  .gradient-hero {
+    background: var(--gradient-hero);
+  }
+
+  .gradient-card {
+    background: var(--gradient-card);
+  }
+
+  .shadow-glow {
+    box-shadow: var(--shadow-glow);
+  }
+
+  .shadow-card {
+    box-shadow: var(--shadow-card);
+  }
+
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .animate-fade-in-up {
+    animation: fadeInUp 0.6s ease-out forwards;
+  }
+
+  .animate-scale-in {
+    animation: scaleIn 0.5s ease-out forwards;
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-20px);
+    }
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes scaleIn {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-out forwards;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Smooth transitions for interactive elements */
+  .transition-smooth {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Hover effects */
+  .hover-lift {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-glow);
+  }
+
+  /* Split screen effects */
+  .split-screen-left {
+    position: relative;
+    background: linear-gradient(
+      135deg,
+      hsl(var(--muted)) 0%,
+      hsl(var(--muted) / 0.5) 100%
+    );
+  }
+
+  .split-screen-right {
+    position: relative;
+    background: linear-gradient(
+      135deg,
+      hsl(var(--primary) / 0.05) 0%,
+      hsl(var(--secondary) / 0.05) 100%
+    );
+  }
+
+  /* React DateTime Picker Styles */
+  .datetime-picker-wrapper,
+  .date-picker-wrapper {
+    width: 100%;
+  }
+
+  .react-datetime-picker,
+  .react-date-picker {
+    width: 100%;
+  }
+
+  .react-datetime-picker__wrapper,
+  .react-date-picker__wrapper {
+    display: flex;
+    flex-grow: 1;
+    flex-shrink: 0;
+    align-items: center;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    padding: 0.5rem 0.75rem;
+    min-height: 2.5rem;
+    background: hsl(var(--background));
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .react-datetime-picker__wrapper:hover,
+  .react-date-picker__wrapper:hover {
+    border-color: hsl(var(--ring));
+  }
+
+  .react-datetime-picker__wrapper:focus-within,
+  .react-date-picker__wrapper:focus-within {
+    border-color: hsl(var(--ring));
+    box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2);
+  }
+
+  .react-datetime-picker__inputGroup,
+  .react-date-picker__inputGroup {
+    display: flex;
+    align-items: center;
+    flex-grow: 1;
+    gap: 2px;
+    font-family: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo,
+      Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.95rem;
+  }
+
+  .react-datetime-picker__inputGroup__input,
+  .react-date-picker__inputGroup__input {
+    border: none !important;
+    background: transparent !important;
+    padding: 0 2px;
+    font-family: inherit;
+    font-size: inherit;
+    color: hsl(var(--foreground));
+    min-width: 0;
+    text-align: center;
+  }
+
+  .react-datetime-picker__inputGroup__input:focus,
+  .react-date-picker__inputGroup__input:focus {
+    outline: none !important;
+  }
+
+  .react-datetime-picker__inputGroup__divider,
+  .react-date-picker__inputGroup__divider {
+    color: hsl(var(--muted-foreground));
+    padding: 0 1px;
+  }
+
+  .react-datetime-picker__inputGroup__leadingZero,
+  .react-date-picker__inputGroup__leadingZero {
+    color: hsl(var(--foreground));
+  }
+
+  .react-datetime-picker__button,
+  .react-date-picker__button {
+    border: none;
+    background: transparent;
+    padding: 4px;
+    cursor: pointer;
+    color: hsl(var(--muted-foreground));
+    border-radius: var(--radius);
+    transition: color 0.2s, background-color 0.2s;
+  }
+
+  .react-datetime-picker__button:hover,
+  .react-date-picker__button:hover {
+    color: hsl(var(--foreground));
+    background: hsl(var(--muted));
+  }
+
+  .react-datetime-picker__button svg,
+  .react-date-picker__button svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* Calendar Styles */
+  .react-calendar {
+    width: 320px !important;
+    max-width: 100%;
+    background: hsl(var(--background));
+    border: 1px solid hsl(var(--border)) !important;
+    border-radius: var(--radius);
+    font-family: inherit;
+    box-shadow: 0 10px 30px -10px hsl(var(--foreground) / 0.1);
+    padding: 0.5rem;
+  }
+
+  .react-calendar__navigation {
+    display: flex;
+    margin-bottom: 0.5rem;
+  }
+
+  .react-calendar__navigation button {
+    min-width: 36px;
+    background: transparent;
+    border: none;
+    font-weight: 600;
+    color: hsl(var(--foreground));
+    padding: 0.5rem;
+    border-radius: var(--radius);
+    transition: background-color 0.2s;
+  }
+
+  .react-calendar__navigation button:hover {
+    background: hsl(var(--muted));
+  }
+
+  .react-calendar__navigation button:disabled {
+    background: transparent;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .react-calendar__month-view__weekdays {
+    text-align: center;
+    text-transform: uppercase;
+    font-weight: 600;
+    font-size: 0.75rem;
+    color: hsl(var(--muted-foreground));
+    padding: 0.5rem 0;
+  }
+
+  .react-calendar__month-view__weekdays__weekday {
+    padding: 0.25rem;
+  }
+
+  .react-calendar__month-view__weekdays__weekday abbr {
+    text-decoration: none;
+  }
+
+  .react-calendar__tile {
+    padding: 0.625rem 0.5rem;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+    color: hsl(var(--foreground));
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .react-calendar__tile:hover {
+    background: hsl(var(--muted));
+  }
+
+  .react-calendar__tile--now {
+    background: hsl(var(--primary) / 0.1);
+    color: hsl(var(--primary));
+    font-weight: 600;
+  }
+
+  .react-calendar__tile--active {
+    background: hsl(var(--primary)) !important;
+    color: hsl(var(--primary-foreground)) !important;
+    font-weight: 600;
+  }
+
+  .react-calendar__tile--neighboringMonth {
+    color: hsl(var(--muted-foreground));
+  }
+
+  .react-calendar__tile:disabled {
+    color: hsl(var(--muted-foreground));
+    cursor: not-allowed;
+  }
+
+  /* Clock Styles */
+  .react-clock {
+    display: block;
+    margin: 0.5rem auto;
+  }
+
+  .react-clock__face {
+    border: 2px solid hsl(var(--border));
+    background: hsl(var(--background));
+  }
+
+  .react-clock__hand__body {
+    background: hsl(var(--primary));
+  }
+
+  .react-clock__second-hand__body {
+    background: hsl(var(--destructive));
+  }
+
+  .react-clock__mark__body {
+    background: hsl(var(--border));
+  }
+
+  .react-clock__mark__number {
+    color: hsl(var(--foreground));
+    font-size: 0.75rem;
+  }
+
+  /* Popup positioning */
+  .react-datetime-picker__calendar,
+  .react-date-picker__calendar,
+  .react-datetime-picker__clock {
+    z-index: 50;
+  }
+
+  .react-datetime-picker__calendar--open,
+  .react-date-picker__calendar--open {
+    background: hsl(var(--background));
+    border-radius: var(--radius);
+    box-shadow: 0 10px 30px -10px hsl(var(--foreground) / 0.2);
+  }
+
+  /* Dark mode support */
+  .dark .react-calendar {
+    background: hsl(var(--background));
+  }
+
+  .dark .react-datetime-picker__wrapper,
+  .dark .react-date-picker__wrapper {
+    background: hsl(var(--background));
+  }
+}
+
+/* From Uiverse.io by vinodjangid07 */
+.loader {
+  width: fit-content;
+  height: fit-content;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.truckWrapper {
+  width: 200px;
+  height: 100px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  align-items: center;
+  justify-content: flex-end;
+  overflow-x: hidden;
+}
+/* truck upper body */
+.truckBody {
+  width: 130px;
+  height: fit-content;
+  margin-bottom: 6px;
+  animation: motion 1s linear infinite;
+}
+/* truck suspension animation*/
+@keyframes motion {
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
+/* truck's tires */
+.truckTires {
+  width: 130px;
+  height: fit-content;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0px 10px 0px 15px;
+  position: absolute;
+  bottom: 0;
+}
+.truckTires svg {
+  width: 24px;
+}
+
+.road {
+  width: 100%;
+  height: 1.5px;
+  background-color: #282828;
+  position: relative;
+  bottom: 0;
+  align-self: flex-end;
+  border-radius: 3px;
+}
+.road::before {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 100%;
+  background-color: #282828;
+  right: -50%;
+  border-radius: 3px;
+  animation: roadAnimation 1.4s linear infinite;
+  border-left: 10px solid white;
+}
+.road::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 100%;
+  background-color: #282828;
+  right: -65%;
+  border-radius: 3px;
+  animation: roadAnimation 1.4s linear infinite;
+  border-left: 4px solid white;
+}
+
+.lampPost {
+  position: absolute;
+  bottom: 0;
+  right: -90%;
+  height: 90px;
+  animation: roadAnimation 1.4s linear infinite;
+}
+
+@keyframes roadAnimation {
+  0% {
+    transform: translateX(0px);
+  }
+  100% {
+    transform: translateX(-350px);
+  }
+}

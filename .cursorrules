@@ -1,0 +1,494 @@
+# Rentopia - Cursor Rules
+
+## Project Overview
+
+Rentopia is a multi-tenant SaaS platform for managing car rental offices built with Next.js 15, MongoDB, and TypeScript. The application uses Server Actions for business logic and API Routes only for authentication.
+
+## Architecture Principles
+
+### 1. Multi-Tenant Isolation
+
+- **ALWAYS** filter queries by `tenantId`
+- **NEVER** expose data across tenants
+- Use `getTenantId()` from `@/lib/auth` in all server actions
+- Tenant ID should be the first filter in every database query
+
+### 2. Server Actions vs API Routes
+
+- **USE Server Actions** for all business logic (CRUD operations)
+- **USE API Routes** ONLY for authentication (`/api/auth/*`)
+- Server actions must be in `actions/` directory
+- All server actions must start with `"use server"`
+
+### 3. Data Access Pattern
+
+```typescript
+// ✅ CORRECT
+"use server";
+import { connectToDatabase } from "@/lib/mongo";
+import { getTenantId } from "@/lib/auth";
+
+export async function getVehicles() {
+  await connectToDatabase();
+  const tenantId = await getTenantId();
+
+  return await Vehicle.find({ tenantId }).lean();
+}
+
+// ❌ WRONG - Missing tenantId
+export async function getVehicles() {
+  return await Vehicle.find({}).lean();
+}
+```
+
+## File Structure & Naming
+
+### Directory Structure
+
+```
+app/
+├── api/auth/          # Authentication routes only
+├── admin/             # Super admin pages
+├── rental/            # Rental office pages
+actions/               # Server actions
+components/            # React components
+models/                # Mongoose models
+lib/                   # Utilities
+```
+
+### Naming Conventions
+
+- **Files:** kebab-case (e.g., `vehicle-actions.ts`)
+- **Components:** PascalCase (e.g., `VehicleDialog.tsx`)
+- **Functions:** camelCase (e.g., `getVehicles`)
+- **Types/Interfaces:** PascalCase (e.g., `VehicleType`)
+- **Constants:** UPPER_SNAKE_CASE (e.g., `MAX_VEHICLES`)
+
+## Server Actions Guidelines
+
+### Standard Action Pattern
+
+```typescript
+"use server";
+
+import { connectToDatabase } from "@/lib/mongo";
+import { getTenantId } from "@/lib/auth";
+import Model from "@/models/Model";
+import { revalidatePath } from "next/cache";
+
+export async function createEntity(data: EntityData) {
+  try {
+    await connectToDatabase();
+    const tenantId = await getTenantId();
+
+    // Validation
+    if (!data.requiredField) {
+      return { success: false, message: "الرجاء إدخال جميع الحقول المطلوبة" };
+    }
+
+    // Business logic
+    const entity = await Model.create({
+      ...data,
+      tenantId,
+    });
+
+    // Audit log
+    await createAuditLog({
+      tenantId,
+      action: "create",
+      entity: "Entity",
+      entityId: entity._id,
+    });
+
+    revalidatePath("/rental/entities");
+
+    return {
+      success: true,
+      message: "تم الإنشاء بنجاح",
+      data: entity,
+    };
+  } catch (error) {
+    console.error("Create entity error:", error);
+    return {
+      success: false,
+      message: "فشل في إنشاء السجل",
+    };
+  }
+}
+```
+
+### Required Actions for Each Entity
+
+1. `createEntity()` - Create new record
+2. `getEntities()` - List with filters/pagination
+3. `getEntity(id)` - Get single record
+4. `updateEntity(id, data)` - Update record
+5. `deleteEntity(id)` - Delete record (soft delete preferred)
+
+### Error Handling
+
+- **ALWAYS** use try-catch blocks
+- Return `{ success: boolean, message: string, data?: any }`
+- Messages in Arabic for user-facing errors
+- Log errors to console for debugging
+- Never expose internal error details to users
+
+### Validation
+
+- Validate all inputs before database operations
+- Check required fields
+- Validate data types
+- Enforce business rules (e.g., dates, amounts)
+- Return clear validation messages in Arabic
+
+## Database Guidelines
+
+### Mongoose Models
+
+- **ALWAYS** include `tenantId` field (ObjectId, required, indexed)
+- Use `timestamps: true` for createdAt/updatedAt
+- Define proper indexes for frequently queried fields
+- Use `lean()` for read operations when possible
+- Set `toJSON` transform to remove sensitive fields
+
+### Model Example
+
+```typescript
+const entitySchema = new mongoose.Schema(
+  {
+    tenantId: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true,
+      index: true,
+    },
+    // ... other fields
+  },
+  {
+    timestamps: true,
+  }
+);
+
+entitySchema.index({ tenantId: 1, field: 1 }); // Compound index
+```
+
+### Query Best Practices
+
+- **ALWAYS** filter by tenantId first
+- Use `.lean()` for read-only queries
+- Use `.select()` to limit fields returned
+- Use `.populate()` for references, but limit depth
+- Use aggregation pipelines for complex analytics
+- Add indexes for frequently filtered/sorted fields
+
+## Component Guidelines
+
+### Component Structure
+
+```typescript
+"use client"; // Only if using hooks/interactivity
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { EntityDialog } from "@/components/entities/EntityDialog";
+import { createEntity } from "@/actions/entity-actions";
+import { toast } from "sonner";
+
+export function EntityList() {
+  const [entities, setEntities] = useState([]);
+
+  const handleCreate = async (data) => {
+    const result = await createEntity(data);
+    if (result.success) {
+      toast.success(result.message);
+      // Refresh data
+    } else {
+      toast.error(result.message);
+    }
+  };
+
+  return (
+    // JSX
+  );
+}
+```
+
+### UI Components
+
+- Use shadcn/ui components from `@/components/ui/`
+- Follow RTL (right-to-left) layout for Arabic
+- Use `dir="rtl"` on main containers
+- All user-facing text in Arabic
+- Use consistent spacing (Tailwind classes)
+
+### Form Handling
+
+- Use `react-hook-form` for forms
+- Use `@hookform/resolvers` with zod for validation
+- Show validation errors in Arabic
+- Disable submit button during submission
+- Show loading states
+
+## Authentication & Authorization
+
+### Route Protection
+
+- Use middleware for route protection
+- Check JWT token in middleware
+- Verify user role before allowing access
+- Redirect unauthorized users
+
+### Authorization Checks
+
+```typescript
+// In server actions
+import { getUserId, checkPermission } from "@/lib/auth";
+
+export async function deleteEntity(id: string) {
+  const userId = await getUserId();
+  const hasPermission = await checkPermission("delete", "Entity");
+
+  if (!hasPermission) {
+    return { success: false, message: "ليس لديك صلاحية لهذا الإجراء" };
+  }
+
+  // Proceed with deletion
+}
+```
+
+## File Uploads
+
+### S3 Upload Pattern
+
+```typescript
+import { uploadFileToS3 } from "@/lib/s3-utils";
+
+export async function uploadVehicleImage(file: File, vehicleId: string) {
+  const tenantId = await getTenantId();
+  const url = await uploadFileToS3(
+    file,
+    `tenants/${tenantId}/vehicles/${vehicleId}`,
+    "image"
+  );
+  return url;
+}
+```
+
+### File Validation
+
+- Validate file types (images: jpg, png, webp)
+- Validate file size (max 5MB for images)
+- Generate unique filenames
+- Use presigned URLs for direct uploads
+
+## Error Messages
+
+### Arabic Error Messages
+
+All user-facing error messages must be in Arabic:
+
+- ✅ "تم الحفظ بنجاح"
+- ✅ "فشل في تحديث السجل"
+- ✅ "الرجاء إدخال جميع الحقول المطلوبة"
+- ❌ "Success" or "Error occurred"
+
+### Success Messages
+
+- Use toast notifications for success/error
+- Be specific about what was done
+- Use consistent terminology
+
+## Code Quality
+
+### TypeScript
+
+- **ALWAYS** use TypeScript types
+- Define interfaces for all data structures
+- Use type inference where possible
+- Avoid `any` type - use `unknown` if needed
+- Export types from models
+
+### Imports
+
+- Use absolute imports with `@/` alias
+- Group imports: external, internal, types
+- Sort imports alphabetically within groups
+
+### Comments
+
+- Write comments in English
+- Document complex business logic
+- Explain "why" not "what"
+- Use JSDoc for functions
+
+## Testing
+
+### Test Coverage
+
+- Unit tests for server actions
+- Integration tests for database operations
+- E2E tests for critical user flows
+
+### Test Structure
+
+```typescript
+describe("Vehicle Actions", () => {
+  it("should create vehicle with tenant isolation", async () => {
+    // Test implementation
+  });
+
+  it("should not allow cross-tenant access", async () => {
+    // Test implementation
+  });
+});
+```
+
+## Performance
+
+### Optimization Rules
+
+1. Use `lean()` for read-only queries
+2. Implement pagination for large datasets
+3. Use `select()` to limit returned fields
+4. Cache frequently accessed data
+5. Optimize images (WebP, lazy loading)
+6. Use `revalidatePath()` after mutations
+
+### Pagination Pattern
+
+```typescript
+export async function getEntities(page: number = 1, limit: number = 10) {
+  const tenantId = await getTenantId();
+  const skip = (page - 1) * limit;
+
+  const [entities, total] = await Promise.all([
+    Model.find({ tenantId }).skip(skip).limit(limit).lean(),
+    Model.countDocuments({ tenantId }),
+  ]);
+
+  return {
+    data: entities,
+    pagination: {
+      page,
+      limit,
+      total,
+      pages: Math.ceil(total / limit),
+    },
+  };
+}
+```
+
+## Security
+
+### Security Checklist
+
+- ✅ All queries filtered by tenantId
+- ✅ Input validation on all user inputs
+- ✅ Password hashing with bcrypt
+- ✅ JWT token expiration
+- ✅ HTTPS only in production
+- ✅ Rate limiting on API routes
+- ✅ CSRF protection
+- ✅ XSS prevention (sanitize inputs)
+- ✅ SQL injection prevention (use Mongoose)
+
+## Documentation
+
+### Code Documentation
+
+- Document all server actions with JSDoc
+- Document complex business logic
+- Include examples for reusable functions
+- Update README with setup instructions
+
+## Git Workflow
+
+### Commit Messages
+
+- Use conventional commits
+- Prefix with type: `feat:`, `fix:`, `refactor:`, `docs:`
+- Write in English
+- Be descriptive
+
+### Branch Naming
+
+- `feature/entity-management`
+- `fix/booking-calculation`
+- `refactor/auth-middleware`
+
+## Common Patterns
+
+### Statistics Calculation
+
+```typescript
+export async function getDashboardStats() {
+  const tenantId = await getTenantId();
+
+  const [totalVehicles, availableVehicles, activeBookings, monthlyRevenue] =
+    await Promise.all([
+      Vehicle.countDocuments({ tenantId }),
+      Vehicle.countDocuments({ tenantId, status: "available" }),
+      Booking.countDocuments({ tenantId, status: "active" }),
+      Booking.aggregate([
+        { $match: { tenantId, status: "completed" } },
+        { $group: { _id: null, total: { $sum: "$totalAmount" } } },
+      ]),
+    ]);
+
+  return { totalVehicles, availableVehicles, activeBookings, monthlyRevenue };
+}
+```
+
+### Search & Filter Pattern
+
+```typescript
+export async function searchEntities(query: string, filters: Filters) {
+  const tenantId = await getTenantId();
+
+  const searchQuery: any = { tenantId };
+
+  if (query) {
+    searchQuery.$or = [
+      { name: { $regex: query, $options: "i" } },
+      { email: { $regex: query, $options: "i" } },
+    ];
+  }
+
+  if (filters.status) {
+    searchQuery.status = filters.status;
+  }
+
+  return await Model.find(searchQuery).lean();
+}
+```
+
+## Best Practices
+
+1. **Always validate tenant access** before operations
+2. **Use transactions** for multi-step operations
+3. **Implement soft deletes** for important entities
+4. **Create audit logs** for sensitive operations
+5. **Handle errors gracefully** with user-friendly messages
+6. **Use consistent date formats** (ISO 8601)
+7. **Format currency** using Saudi Riyal (SAR)
+8. **Use Arabic numerals** for dates in UI
+9. **Implement proper loading states** for async operations
+10. **Test edge cases** (empty data, invalid inputs, etc.)
+
+## Forbidden Patterns
+
+❌ **NEVER:**
+
+- Access data without tenantId filter
+- Use `any` type in TypeScript
+- Expose internal errors to users
+- Hardcode tenant IDs
+- Skip validation
+- Use API routes for business logic
+- Store sensitive data in client components
+- Make direct database queries from client components
+- Ignore error handling
+- Create duplicate code (DRY principle)
+
+---
+
+**Remember:** This is a multi-tenant SaaS application. Data isolation and security are paramount. Always think about tenant isolation in every operation.
